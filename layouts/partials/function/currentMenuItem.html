@@ -1,0 +1,10 @@
+{{- /* Overrides the theme: "Weight" is the item's position in the menu, so the
+  right link is highlighted however many albums there are. */ -}}
+{{- $result := dict "Identifier" "" "Title" "404" "Weight" -1 -}}
+{{- $pageURL := .RelPermalink | relLangURL -}}
+{{- range $i, $item := site.Menus.main -}}
+  {{- if eq ($item.URL | relLangURL) $pageURL -}}
+    {{- $result = dict "Identifier" $item.Identifier "Title" $item.Title "Weight" (add $i 1) -}}
+  {{- end -}}
+{{- end -}}
+{{- return $result -}}

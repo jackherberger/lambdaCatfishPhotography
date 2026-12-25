@@ -4,7 +4,7 @@ layout: single
 url: /info/
 menu:
   main:
-    weight: 2
+    weight: 1000
     identifier: Info
     title: Info
 build:

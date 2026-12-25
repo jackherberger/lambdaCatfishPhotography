@@ -2,7 +2,18 @@
 {{- $params := .Page.Params | merge .Site.Params.Page -}}
 
 {{- with partial "function/getImageSlice.html" .  -}}
-  {{- $images := . -}}
+  {{- /* Shortcut uploads are named YYYYMMDD-HHMMSS-...; they are added after the
+    other photos, oldest to newest, because the gallery shows the end of this
+    list first. */ -}}
+  {{- $uploads := slice -}}
+  {{- $images := slice -}}
+  {{- range . -}}
+    {{- if findRE `^\d{8}-\d{6}` .Name -}}
+      {{- $uploads = $uploads | append . -}}
+    {{- else -}}
+      {{- $images = $images | append . -}}
+    {{- end -}}
+  {{- end -}}
   {{- $sortedImages := slice -}}
   
   {{- if $context.Page.Params.photoOrder -}}
@@ -21,10 +32,14 @@
         {{- $sortedImages = $sortedImages | append . -}}
       {{- end -}}
     {{- end -}}
-  {{- else -}}
+  {{- else if $images -}}
     {{- $sortBy := $context.Page.Params.sortBy | default "Name" -}}
     {{- $sortOrder := $context.Page.Params.sortOrder | default "desc" -}}
-    {{- $sortedImages = sort . $sortBy $sortOrder -}}
+    {{- $sortedImages = sort $images $sortBy $sortOrder -}}
+  {{- end -}}
+
+  {{- range sort $uploads "Name" "asc" -}}
+    {{- $sortedImages = $sortedImages | append . -}}
   {{- end -}}
 
   {{- $index := len $sortedImages -}}
@@ -36,8 +51,16 @@
     {{- with $params.unifiedAlt -}}
       {{- $alt = . -}}
     {{- end -}}
-    {{- $lores := .Resize (site.Params.loResOpt | default "700x webp Lanczos q60") -}}
-    {{- $hires := .Resize (site.Params.hiResOpt | default "2000x webp Lanczos q75") -}}
+    {{- $lores := "" -}}
+    {{- $hires := "" -}}
+    {{- if findRE `^\d{8}-\d{6}` .Name -}}
+      {{- /* phone photos can be stored sideways with a rotation flag */ -}}
+      {{- $lores = .Filter (slice images.AutoOrient (images.Process (printf "resize %s" (site.Params.loResOpt | default "700x webp Lanczos q60")))) -}}
+      {{- $hires = .Filter (slice images.AutoOrient (images.Process (printf "resize %s" (site.Params.hiResOpt | default "2000x webp Lanczos q75")))) -}}
+    {{- else -}}
+      {{- $lores = .Resize (site.Params.loResOpt | default "700x webp Lanczos q60") -}}
+      {{- $hires = .Resize (site.Params.hiResOpt | default "2000x webp Lanczos q75") -}}
+    {{- end -}}
     {{- $context.Scratch.Add "img" (dict
       "index" (int $index)
       "alt" (string $alt)
