@@ -4,11 +4,13 @@
 {{- with partial "function/getImageSlice.html" .  -}}
   {{- /* Shortcut uploads are named YYYYMMDD-HHMMSS-... The gallery shows the end
     of this list first, so they go at the start, newest first, to appear after
-    all the other photos in the order they were added. */ -}}
+    all the other photos in the order they were added. Uploads named in
+    photoOrder are placed by that list instead. */ -}}
+  {{- $listed := $context.Page.Params.photoOrder | default slice -}}
   {{- $uploads := slice -}}
   {{- $images := slice -}}
   {{- range . -}}
-    {{- if findRE `^\d{8}-\d{6}` .Name -}}
+    {{- if and (findRE `^\d{8}-\d{6}` .Name) (not (in $listed .Name)) -}}
       {{- $uploads = $uploads | append . -}}
     {{- else -}}
       {{- $images = $images | append . -}}

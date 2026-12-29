@@ -9,16 +9,15 @@ menu:
     title: Nikon
 # The gallery shows this list from the bottom up: the last one here comes first.
 photoOrder:
+  - house_in_black_big.jpg
+  - bela_b+w.png
   - sunset_bridge.png
+  - chuck_em.jpg
+  - color.jpg
   - route101.png
   - peaks.jpg
-  - louie.jpg
-  - house_in_black_big.jpg
-  - color.jpg
-  - chuck_em.jpg
   - bronson_toss copy.jpg
-  - boys_looking.jpg
-  - bela_b+w.png
+  - louie.jpg
   - hilled.jpg
 # Photos listed here stay in the folder but don't show on the site.
 hidden:
@@ -28,6 +27,7 @@ hidden:
   - waterhouse_far.png
   - lady.jpg
   - final_jpeg.jpg
+  - boys_looking.jpg
 build:
   publishResources: false
 ---
