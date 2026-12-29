@@ -2,9 +2,9 @@
 {{- $params := .Page.Params | merge .Site.Params.Page -}}
 
 {{- with partial "function/getImageSlice.html" .  -}}
-  {{- /* Shortcut uploads are named YYYYMMDD-HHMMSS-...; they are added after the
-    other photos, oldest to newest, because the gallery shows the end of this
-    list first. */ -}}
+  {{- /* Shortcut uploads are named YYYYMMDD-HHMMSS-... The gallery shows the end
+    of this list first, so they go at the start, newest first, to appear after
+    all the other photos in the order they were added. */ -}}
   {{- $uploads := slice -}}
   {{- $images := slice -}}
   {{- range . -}}
@@ -38,8 +38,15 @@
     {{- $sortedImages = sort $images $sortBy $sortOrder -}}
   {{- end -}}
 
-  {{- range sort $uploads "Name" "asc" -}}
-    {{- $sortedImages = $sortedImages | append . -}}
+  {{- if $uploads -}}
+    {{- $newestFirst := slice -}}
+    {{- range sort $uploads "Name" "desc" -}}
+      {{- $newestFirst = $newestFirst | append . -}}
+    {{- end -}}
+    {{- range $sortedImages -}}
+      {{- $newestFirst = $newestFirst | append . -}}
+    {{- end -}}
+    {{- $sortedImages = $newestFirst -}}
   {{- end -}}
 
   {{- $index := len $sortedImages -}}
@@ -51,16 +58,9 @@
     {{- with $params.unifiedAlt -}}
       {{- $alt = . -}}
     {{- end -}}
-    {{- $lores := "" -}}
-    {{- $hires := "" -}}
-    {{- if findRE `^\d{8}-\d{6}` .Name -}}
-      {{- /* phone photos can be stored sideways with a rotation flag */ -}}
-      {{- $lores = .Filter (slice images.AutoOrient (images.Process (printf "resize %s" (site.Params.loResOpt | default "700x webp Lanczos q60")))) -}}
-      {{- $hires = .Filter (slice images.AutoOrient (images.Process (printf "resize %s" (site.Params.hiResOpt | default "2000x webp Lanczos q75")))) -}}
-    {{- else -}}
-      {{- $lores = .Resize (site.Params.loResOpt | default "700x webp Lanczos q60") -}}
-      {{- $hires = .Resize (site.Params.hiResOpt | default "2000x webp Lanczos q75") -}}
-    {{- end -}}
+    {{- /* AutoOrient turns photos that are stored sideways with a rotation flag */ -}}
+    {{- $lores := .Filter (slice images.AutoOrient (images.Process (printf "resize %s" (site.Params.loResOpt | default "700x webp Lanczos q60")))) -}}
+    {{- $hires := .Filter (slice images.AutoOrient (images.Process (printf "resize %s" (site.Params.hiResOpt | default "2000x webp Lanczos q75")))) -}}
     {{- $context.Scratch.Add "img" (dict
       "index" (int $index)
       "alt" (string $alt)
