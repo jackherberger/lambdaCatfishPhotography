@@ -7,6 +7,8 @@ menu:
     weight: 1
     identifier: Fuji
     title: Fuji
+# The gallery shows this list from the bottom up: the last one here comes first.
+# New uploads that aren't listed appear after these.
 photoOrder:
   - GG.png
   - moody.jpg
@@ -29,8 +31,11 @@ photoOrder:
   - valley.png
   - mellow.jpg
   - fan.png
+  - 20261229-143719866.jpg
   - rock_island.jpg
+  - 20261229-143637430.jpg
   - hollow.png
+  - 20261229-143747607.jpg
   - washed_out.png
   - self_portrait.jpg
   - stacks_ap.jpg
