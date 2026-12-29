@@ -1,0 +1,15 @@
+{{- /* Overrides the theme: leaves out photos named in the album's "hidden" list. */ -}}
+{{- $Path := "" -}}
+{{- with partial "function/currentMenuItem.html" . -}}
+  {{- $Path = .Identifier -}}
+{{- end -}}
+
+{{- $gallery := site.GetPage $Path -}}
+{{- $hidden := $gallery.Params.hidden | default slice -}}
+{{- $images := slice -}}
+{{- range $gallery.Resources.ByType "image" -}}
+  {{- if not (in $hidden .Name) -}}
+    {{- $images = $images | append . -}}
+  {{- end -}}
+{{- end -}}
+{{- return $images -}}
