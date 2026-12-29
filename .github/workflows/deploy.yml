@@ -70,6 +70,9 @@ jobs:
             --gc \
             --minify
 
+      - name: Restore photo colours
+        run: python3 scripts/restore_color.py content public
+
       - name: Upload artifact
         uses: actions/upload-pages-artifact@v3
         with:
